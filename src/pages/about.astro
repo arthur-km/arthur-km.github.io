@@ -1,0 +1,188 @@
+---
+import Base from "../layouts/Base.astro";
+
+// [даты, компания, город, должность]
+const experience = [
+  ["2025/04 — 2026/10", "OneTwoTrip", "Remote", "Product Designer"],
+  ["2020/01 — 2025/05", "Scada", "Riga, Latvia", "Interface Designer"],
+  ["2019/06 — 2019/09", "Yandex.Cloud", "Moscow, Russia", "Trainee Designer"],
+  ["2016/11 — 2019/06", "Selectel", "Saint Petersburg, Russia", "Designer"],
+  ["2015/09 — 2016/11", "WLMarket, Fotobiz, IZOMETRIC", "Kazan, Russia", "Graphic and web design"],
+] as const;
+
+const education = [
+  ["2023/04 — 2023/06", "Berlin StartUp School", "Berlin, Germany", "Startup program"],
+  ["2019/04", "Yandex Academy", "Saint Petersburg, Russia", "Interface design workshop"],
+  ["2017/11 — 2017/12", "Epic Skills", "Saint Petersburg, Russia", "HTML and CSS course"],
+  ["2009/09 — 2015/06", "Kazan State University of Architecture and Engineering", "Kazan, Russia", "Specialist degree in Architecture"],
+] as const;
+
+const skills = ["Product Design", "Mobile App Design", "Web Application Design", "Design Systems", "Design Tokens", "Interaction Design", "Information Architecture", "User Flows", "Prototyping", "Visual Design", "Component Libraries", "Design Specifications", "Design QA", "Cross-functional Collaboration", "Motion Design"];
+
+const tools = ["Figma", "Framer", "Claude Code", "HTML/CSS", "GitHub", "Jira", "Notion", "Miro", "After Effects", "Principle", "Illustrator", "Photoshop", "Premiere Pro", "Sketch", "Overflow", "Keynote", "Indesign", "Sublime Text"];
+
+const lists = [
+  ["Experience", experience],
+  ["Education", education],
+] as const;
+
+const tagGroups = [
+  ["Skills", skills],
+  ["Tools", tools],
+] as const;
+---
+
+<Base>
+  <div class="about">
+    <h1 class="visually-hidden">About Me</h1>
+
+    <div class="intro text-base">
+      <p>
+        I&nbsp;spent six years studying architecture in Kazan, and in 2015 took my first design job there, doing graphics and websites
+        for small local companies. Interfaces pulled me in quickly. At Selectel, a&nbsp;cloud provider in Saint Petersburg, I&nbsp;worked
+        on the rebrand and looked after the company website for almost three years.
+      </p>
+      <p>
+        In 2020 I&nbsp;joined Scada, a&nbsp;design studio in Riga, and for five years was often the only designer on a&nbsp;product:
+        a&nbsp;planner, a&nbsp;car sharing service, a&nbsp;crypto exchange, a&nbsp;white-label loyalty app. That’s where I&nbsp;learned
+        to carry a&nbsp;product from the first wireframe to its fifth year of releases. In 2025 I&nbsp;joined OneTwoTrip, my first large
+        product team after the studio, with PMs, analysts and A/B tests on a&nbsp;page used by 11 million travelers.
+      </p>
+      <p>
+        Architecture still shapes how I&nbsp;work: I&nbsp;plan a&nbsp;product’s structure before drawing its screens, the way I&nbsp;was
+        taught to plan a&nbsp;building before its rooms. Vitruvius asked a&nbsp;building for <b>strength, utility and beauty</b>,
+        and I&nbsp;ask the same of an interface.
+      </p>
+    </div>
+
+    {
+      lists.map(([heading, rows]) => (
+        <section class="list">
+          <h2 class="text-xl">{heading}</h2>
+          {rows.map(([dates, place, city, role]) => (
+            <div class="row text-s">
+              <div class="row-left">
+                <p>{dates}</p>
+                <p>
+                  {place}
+                  <br />
+                  {city}
+                </p>
+              </div>
+              <p>{role}</p>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+
+    <div class="tag-groups">
+      {
+        tagGroups.map(([heading, tags]) => (
+          <section class="tag-group">
+            <h2 class="text-xl">{heading}</h2>
+            <ul class="tags text-s">
+              {tags.map((tag) => (
+                <li>{tag}</li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .about {
+    display: flex;
+    flex-direction: column;
+    gap: 120px;
+    padding: 280px var(--margin) 125px;
+  }
+
+  .intro {
+    max-width: 730px;
+  }
+
+  .intro p + p {
+    margin-top: 16px;
+  }
+
+  /* Опыт и образование: строки через тонкую линию */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .row {
+    display: flex;
+    gap: 80px;
+  }
+
+  .row + .row {
+    padding-top: 24px;
+    border-top: 1px solid var(--black-10);
+  }
+
+  .row-left {
+    display: flex;
+    gap: 10px;
+  }
+
+  .row > *,
+  .row-left > * {
+    flex: 1;
+  }
+
+  /* Навыки и инструменты: две колонки плашек */
+  .tag-groups {
+    display: flex;
+    gap: 80px;
+  }
+
+  .tag-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tags li {
+    padding: 6px 12px;
+    border-radius: 30px;
+    background: var(--gray);
+  }
+
+  @media (width < 1220px) {
+    .about {
+      padding-top: 200px;
+    }
+
+  }
+
+  @media (width < 810px) {
+    .about {
+      gap: 80px;
+      padding: 160px var(--margin) 80px;
+    }
+
+    .row,
+    .row-left,
+    .tag-groups {
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tag-groups {
+      gap: 80px;
+    }
+  }
+</style>

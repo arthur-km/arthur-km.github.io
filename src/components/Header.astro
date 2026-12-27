@@ -1,0 +1,84 @@
+---
+import { Image } from "astro:assets";
+import avatar from "../assets/avatar.png";
+import ArrowOut from "./ArrowOut.astro";
+
+// При сборке адрес страницы приходит как /about.html, при разработке — /about
+const path = Astro.url.pathname.replace(/(\.html|\/)$/, "");
+const current = (href: string) => (path === href ? "page" : undefined);
+---
+
+<header class="header text-s">
+  <a class="avatar" href="/" aria-label="Arthur Karimullin, home">
+    <Image src={avatar} alt="" width={240} height={240} loading="eager" />
+  </a>
+  <nav class="menu" aria-label="Main">
+    <a class="link" href="/about" aria-current={current("/about")}>About Me</a>
+    <a
+      class="link cv"
+      href="https://drive.google.com/file/d/1IIwXT1TlRpenj-_K_BfDTYoPDjgmJPyw/view?usp=sharing"
+      target="_blank"
+      rel="noopener"
+    >
+      CV
+      <ArrowOut />
+    </a>
+  </nav>
+</header>
+
+<style>
+  /* Шапка приклеена к окну и инвертирует цвет того, что под ней */
+  .header {
+    position: fixed;
+    top: var(--margin);
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 var(--margin);
+    color: var(--white);
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+
+  .header a {
+    pointer-events: auto;
+  }
+
+  .avatar img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+  }
+
+  .menu {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding-right: 8px;
+  }
+
+  .menu [aria-current="page"] {
+    color: rgb(255 255 255 / 0.4);
+  }
+
+  .cv {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  @media (width < 810px) {
+    .avatar img {
+      width: 48px;
+      height: 48px;
+    }
+
+    .menu {
+      gap: 16px;
+      padding-right: 4px;
+    }
+  }
+</style>

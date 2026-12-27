@@ -1,0 +1,61 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+const {
+  title = "Arthur Karimullin",
+  description = "Interface Designer living in Porto",
+  image = "/og/home.jpg",
+} = Astro.props;
+// При сборке адрес приходит как /about.html — убираем .html, как на живом сайте
+const url = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="max-image-preview:large" />
+    <link rel="canonical" href={url} />
+    <!-- Превью ссылки в соцсетях и мессенджерах -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Google Analytics, тот же счётчик, что на старом сайте -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-W33M7SDQ73"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-W33M7SDQ73");
+    </script>
+  </head>
+  <body>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      // Как во Framer: видео грузится и играет, только когда видно на экране
+      const observer = new IntersectionObserver((entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const video = target as HTMLVideoElement;
+          if (isIntersecting) video.play().catch(() => {});
+          else video.pause();
+        }
+      });
+      document.querySelectorAll("video").forEach((video) => observer.observe(video));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+---
+import { Image } from "astro:assets";
+
+// image — картинка из src/assets, video — путь к видео в public/
+// bg — цвет фона карточки, dark — белый текст, wide — во всю ширину
+const { href, title, subtitle, tags, image, video, bg, dark, wide } = Astro.props;
+
+const sizes = wide
+  ? "(max-width: 809px) calc(100vw - 32px), (max-width: 1219px) calc(100vw - 80px), calc(100vw - 160px)"
+  : "(max-width: 809px) calc(100vw - 32px), (max-width: 1219px) calc(50vw - 48px), calc(50vw - 88px)";
+---
+
+<a class:list={["card", { wide, dark }]} href={href} style={bg && `background-color: ${bg}`}>
+  {image && <Image class="media" src={image} alt="" widths={[480, 960, 1440, 1920, 2560, 3840].filter((w) => w <= image.width)} sizes={sizes} />}
+  {video && <video class="media" src={video} preload="none" muted loop playsinline />}
+  <div class="text">
+    <h2 class="title text-l">{title}</h2>
+    <p class="text-s">{subtitle}</p>
+    <p class="text-s">{tags}</p>
+  </div>
+</a>
+
+<style>
+  .card {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 632 / 698;
+    border-radius: var(--radius);
+    color: var(--black);
+  }
+
+  .wide {
+    aspect-ratio: 1280 / 698;
+  }
+
+  .dark {
+    color: var(--white);
+  }
+
+  .media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* При наведении картинка медленно растёт до 110%, без мышки быстро возвращается */
+  img.media {
+    transition: transform 0.3s ease-out;
+  }
+
+  .card:hover img.media {
+    transform: scale(1.1);
+    transition: transform 3s cubic-bezier(0.5, 0, 0.88, 0.77);
+  }
+
+  .text {
+    position: relative;
+    padding: var(--card-padding);
+  }
+
+  @media (width < 1220px) {
+    .title {
+      font-size: 20px;
+      line-height: 28px;
+    }
+  }
+
+  @media (width < 810px) {
+    .wide {
+      aspect-ratio: 632 / 698;
+    }
+
+    .wide .media {
+      object-position: left center;
+    }
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+import Base from "../layouts/Base.astro";
+import CaseCard from "../components/CaseCard.astro";
+import onetwotrip from "../assets/cards/onetwotrip.png";
+import paybis from "../assets/cards/paybis.png";
+import barcodes from "../assets/cards/barcodes.png";
+import carguru from "../assets/cards/carguru.png";
+---
+
+<Base>
+  <div class="home">
+    <h1 class="visually-hidden">Arthur Karimullin, interface designer</h1>
+
+    <div class="intro">
+      <p>Hi, it’s Arthur. I’m a Senior Interface Designer, eleven years in, based in Porto.</p>
+      <p>
+        I work on products where complexity is the main design problem and keep their structure consistent as they grow. Aesthetics
+        are part of that structure from the start. I build design systems that ship to production, draw illustrations, icons and
+        interface motion myself, and hand some of the repetitive work to AI agents.
+      </p>
+      <p>
+        From a weekly planner to corporate travel, from hotel booking to Latvia’s largest carsharing service, from a crypto exchange to
+        white-label loyalty systems. Small studios and large product teams. I’ve joined mature design processes and built a design
+        system from scratch.
+      </p>
+      <p>Open to remote work or hybrid.</p>
+    </div>
+
+    <div class="cards">
+      <CaseCard wide href="/onetwotrip" image={onetwotrip} title="OneTwoTrip" subtitle="Travel booking" tags="Web · Mobile App · ChatGPT" />
+      <CaseCard href="/tweek" video="/video/tweek-card.mp4" bg="#e1dcfe" title="Tweek" subtitle="Weekly planner" tags="Mobile App · Web" />
+      <CaseCard href="/paybis" image={paybis} bg="#3d3d3e" dark title="Paybis" subtitle="Crypto exchange and wallet" tags="Mobile App" />
+      <CaseCard href="/barcodes" image={barcodes} bg="var(--gray)" title="Liquid Barcodes" subtitle="White-label loyalty" tags="Mobile App" />
+      <CaseCard href="/carguru" image={carguru} bg="#60524a" dark title="Carguru" subtitle="Car sharing in Latvia" tags="Mobile App · Web" />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .home {
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+    padding: 80px var(--margin);
+  }
+
+  /* На компьютере текст справа от аватара и не заходит под меню */
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 280px 0 160px;
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    /* Все ряды высотой с широкую карточку, как во Framer; на планшете маленькие карточки чуть ниже ряда */
+    grid-auto-rows: 1fr;
+    gap: var(--gap);
+  }
+
+  .cards > :global(.wide) {
+    grid-column: 1 / -1;
+  }
+
+  @media (width < 1220px) {
+    .home {
+      gap: 40px;
+      padding: 200px var(--margin) 40px;
+    }
+
+    .intro {
+      padding: 0;
+    }
+  }
+
+  @media (width < 810px) {
+    .home {
+      padding-top: 160px;
+    }
+
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

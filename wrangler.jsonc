@@ -1,0 +1,6 @@
+// Настройки Cloudflare: сайт — готовые файлы из dist
+{
+  "name": "arthur-portfolio",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" }
+}

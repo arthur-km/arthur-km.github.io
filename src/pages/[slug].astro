@@ -1,0 +1,355 @@
+---
+// Шаблон страницы кейса. Тексты и картинки каждого кейса — в src/content/<адрес>.md
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import ArrowOut from "../components/ArrowOut.astro";
+
+export async function getStaticPaths() {
+  const cases = await getCollection("cases");
+  return cases.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { name, title, description, icon, category, years, headline, stats, info, link, media, previous, next } = entry.data;
+
+// Текст до первого заголовка ## — вступление, дальше по разделу на каждый ##
+const [intro, ...sections] = (entry.rendered?.html ?? "").split(/(?=<h2)/);
+if (sections.length !== media.length) {
+  throw new Error(`${entry.id}.md: разделов (##) — ${sections.length}, а списков в media — ${media.length}`);
+}
+
+const full = "(max-width: 809px) calc(100vw - 32px), (max-width: 1219px) calc(100vw - 80px), calc(100vw - 160px)";
+const half = "(max-width: 809px) calc(100vw - 32px), (max-width: 1219px) calc(50vw - 48px), calc(50vw - 88px)";
+const widths = (image: ImageMetadata) => [480, 960, 1440, 1920, 2560, 3840].filter((w) => w <= image.width);
+---
+
+<Base title={title} description={description} image={`/og/${entry.id}.jpg`}>
+  <div class="case">
+    <div class="hero">
+      <img class="icon" src={icon.src} alt="" height="40" width={Math.round((icon.width * 40) / icon.height)} />
+      <div class="hero-row">
+        <div class="main">
+          <p class="meta text-s">{name} · {category} · {years}</p>
+          <h1 class="headline">{headline}</h1>
+          <div class="intro text-s" set:html={intro} />
+          {
+            stats.length > 0 && (
+              <ul class="stats" style={`--tablet-cols: ${stats.length === 4 ? 2 : 3}`}>
+                {stats.map((stat) => (
+                  <li>
+                    <p class="text-xl">{stat.value}</p>
+                    <p class="label text-s">
+                      <span>{stat.label}</span>
+                      {stat.link && (
+                        <a class="link out" href={stat.link[1]} target="_blank" rel="noopener">
+                          {stat.link[0]}
+                          <ArrowOut />
+                        </a>
+                      )}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+        <div class="info text-s">
+          <dl>
+            {
+              info.map(([label, text]) => (
+                <div>
+                  <dt>{label}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          {
+            link && (
+              <a class="link out" href={link[1]} target="_blank" rel="noopener">
+                {link[0]}
+                <ArrowOut />
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </div>
+
+    {
+      sections.map((html, i) => (
+        <section>
+          <div class="text text-s" set:html={html} />
+          {media[i].length > 0 && (
+            <div class="media">
+              {media[i].map((item) =>
+                Array.isArray(item) ? (
+                  <div class="pair">
+                    {item.map((cell) =>
+                      "video" in cell ? (
+                        <video src={cell.video} width={cell.size[0]} height={cell.size[1]} preload="none" muted loop playsinline />
+                      ) : (
+                        <Image src={cell} alt="" widths={widths(cell)} sizes={half} />
+                      ),
+                    )}
+                  </div>
+                ) : "video" in item ? (
+                  <video src={item.video} width={item.size[0]} height={item.size[1]} preload="none" muted loop playsinline />
+                ) : (
+                  <Image src={item} alt="" widths={widths(item)} sizes={full} />
+                ),
+              )}
+            </div>
+          )}
+        </section>
+      ))
+    }
+
+    <nav class="pager text-s" aria-label="Projects">
+      <a href={previous}>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3.406 7.064 10.064.406a1.283 1.283 0 0 1 1.872 0c.541.5.541 1.373 0 1.872l-5.7 5.701 5.7 5.743c.541.5.541 1.373 0 1.872-.5.541-1.373.541-1.872 0L3.406 8.936a1.283 1.283 0 0 1 0-1.872Z" />
+        </svg>
+        Previous
+      </a>
+      <a href={next}>
+        Next
+        <svg class="arrow next" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3.406 7.064 10.064.406a1.283 1.283 0 0 1 1.872 0c.541.5.541 1.373 0 1.872l-5.7 5.701 5.7 5.743c.541.5.541 1.373 0 1.872-.5.541-1.373.541-1.872 0L3.406 8.936a1.283 1.283 0 0 1 0-1.872Z" />
+        </svg>
+      </a>
+    </nav>
+  </div>
+</Base>
+
+<style>
+  .case {
+    display: flex;
+    flex-direction: column;
+    gap: 184px;
+    padding: 280px var(--margin) 40px;
+  }
+
+  /* Во Framer мелкий текст кейса без уменьшенного межбуквенного интервала */
+  .case .text-s {
+    letter-spacing: normal;
+  }
+
+  .icon {
+    display: block;
+    margin-bottom: 40px;
+  }
+
+  /* Слева заголовок, вступление и цифры, справа столбик Role / Platforms / Team. Ширины — как во Framer */
+  .hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .main {
+    width: calc(66.8% - 12px);
+    max-width: 720px;
+  }
+
+  .meta,
+  .info dt {
+    color: rgb(0 0 0 / 0.55);
+  }
+
+  .headline {
+    margin-top: 16px;
+    font-size: 40px;
+    line-height: 48px;
+  }
+
+  .intro {
+    margin-top: 40px;
+  }
+
+  .intro :global(p + p) {
+    margin-top: 8px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  /* Ссылка идёт за подписью, а если не влезает — на новую строку, как во Framer */
+  .stats .label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 4px;
+    margin-top: 6px;
+  }
+
+  .info {
+    width: calc(24.4% - 16px);
+  }
+
+  .info dl {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .info dl,
+  .info dd {
+    margin: 0;
+  }
+
+  .info dd {
+    margin-top: 6px;
+  }
+
+  .info > a {
+    margin-top: 24px;
+  }
+
+  .out {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Раздел: заголовок, текст, под ним картинки */
+  .text {
+    max-width: 720px;
+  }
+
+  .text :global(h2) {
+    margin-bottom: 16px;
+    font-size: 32px;
+    line-height: 40px;
+  }
+
+  .text :global(p + p) {
+    margin-top: 8px;
+  }
+
+  .text :global(ul) {
+    padding-left: 18px;
+    list-style: disc;
+  }
+
+  .media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    margin-top: 40px;
+  }
+
+  .media img,
+  .media video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+
+  /* Во Framer видео на телефоне скруглены то на 16, то на 8 — берём 16 везде */
+  .media video {
+    border-radius: 16px;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+  }
+
+  /* −2: во Framer текст Previous/Next на 2 px выше, чем середина ссылки высотой 32 */
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -2px;
+  }
+
+  .pager a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+  }
+
+  .arrow {
+    width: 10px;
+    height: 10px;
+    fill: currentColor;
+  }
+
+  .arrow.next {
+    rotate: 180deg;
+  }
+
+  @media (width < 1220px) {
+    .case {
+      gap: 112px;
+      padding-top: 200px;
+    }
+
+    /* На планшете ширина текста ограничена, а цифр — нет, как во Framer */
+    .main {
+      max-width: none;
+    }
+
+    .headline,
+    .intro {
+      max-width: 720px;
+    }
+
+    .headline {
+      font-size: 32px;
+      line-height: 40px;
+    }
+
+    .stats {
+      grid-template-columns: repeat(var(--tablet-cols), 1fr);
+    }
+
+    .media {
+      margin-top: 32px;
+    }
+  }
+
+  @media (width < 810px) {
+    .case {
+      gap: 92px;
+      padding-top: 160px;
+    }
+
+    .hero-row {
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .main,
+    .info {
+      width: 100%;
+    }
+
+    .headline,
+    .text :global(h2) {
+      font-size: 28px;
+      line-height: 36px;
+    }
+
+    .media {
+      margin-top: 24px;
+    }
+
+    .pair {
+      grid-template-columns: 1fr;
+    }
+
+    /* Как во Framer: на широком телефоне ряд цифр не шире 720 */
+    .stats {
+      grid-template-columns: 1fr 1fr;
+      max-width: 720px;
+    }
+  }
+</style>
